@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Amiri:wght@700&family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:clip; background:#000; }
+  #stage { position:absolute; left:0; top:0; width:1080px; height:1920px; overflow:clip; }
+  .abs { position:absolute; left:0; top:0; }
+  .st { position:absolute; left:0; top:0; transform-origin:50% 50%; filter:drop-shadow(0 16px 18px rgba(0,0,0,.35)); }
+  #bg { position:absolute; inset:0; }
+  #fxc { position:absolute; left:0; top:0; z-index:30; pointer-events:none; }
+  #world { position:absolute; inset:0; transform-origin:540px 1050px; }
+  #hook { position:absolute; left:30px; top:170px; width:1020px; text-align:center; z-index:50; line-height:1.25; }
+  #sub { position:absolute; left:0; top:1650px; width:1080px; text-align:center; z-index:50; opacity:0; }
+  #sub span { display:inline-block; padding:6px 46px 18px; border-radius:80px; font-family:Cairo; font-weight:800; font-size:56px; }
+  #end { position:absolute; inset:0; z-index:60; opacity:0; }
+  #dark { position:absolute; inset:0; z-index:28; pointer-events:none; }
+  .lab { position:absolute; text-align:center; font-family:Cairo; font-weight:800; white-space:nowrap; }
+</style></head><body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="world"></div>
+  <div id="dark"></div>
+  <canvas id="fxc" width="1080" height="1920"></canvas>
+  <div id="hook"></div>
+  <div id="sub"><span></span></div>
+  <div id="end">
+    <div class="abs" id="endBg" style="inset:0"></div>
+    <div class="lab" id="cta" style="left:0; top:170px; width:1080px; font-size:92px"></div>
+    <img id="card" src="dur_card.png" style="position:absolute; left:220px; top:360px; width:640px; height:800px; border-radius:34px; box-shadow:0 30px 60px rgba(0,0,0,.45)">
+    <div class="lab" id="avail" style="left:0; top:1230px; width:1080px; font-size:62px">متوفرة في</div>
+    <div class="lab" id="store" style="left:0; top:1320px; width:1080px; font-size:150px; font-weight:900; line-height:1.2">متجر دُر</div>
+  </div>
+</div>
+<script>
+const S = {"style": "calm", "theme": "green", "mode": "drop", "surface": "album", "hook": "ألبوم الذكريات 📷", "sub": "ذكرياتكم بلمسة فنتج", "kw": "ذكريات", "st": ["journal/j11.png", "botan/b19.png", "home/b46.png", "journal/j56.png"]};
+const $ = (id) => document.getElementById(id);
+const p = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const eio = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const eb = (x) => { const c = 1.7; return x <= 0 ? 0 : 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const R = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+const END = 6.3, DUR = 8.0;
+
+// ---------- theme ----------
+const TH = {
+  cream: ['radial-gradient(ellipse at 50% 45%, #fbf3e4, #e8d8bd 90%)', '#3b1d0e', '#fff6e8', '#8a3b22'],
+  burgundy: ['radial-gradient(ellipse at 50% 40%, #5a1a24, #22070c 90%)', '#fff2e6', '#2a0a10', '#c9a35a'],
+  kraft: ['radial-gradient(ellipse at 50% 40%, #d9b98c, #a77d4e 95%)', '#3b1d0e', '#f7ead3', '#7a2e1c'],
+  green: ['radial-gradient(ellipse at 50% 40%, #eef3e4, #c9d8b8 95%)', '#24391f', '#f9fbf3', '#5b7a3a'],
+  night: ['linear-gradient(180deg, #1c2538, #0d121d)', '#f6ecd9', '#0d121d', '#e2a85a'],
+  dark: ['radial-gradient(ellipse at 50% 45%, #1a1512, #000 75%)', '#f6ead2', '#000', '#d9b46a'],
+  orange: ['radial-gradient(ellipse at 50% 40%, #ffc15e, #f08a24 95%)', '#2b1205', '#fff4e0', '#2b1205'],
+  pink: ['radial-gradient(ellipse at 50% 40%, #fbe6e4, #efc3c0 95%)', '#4a1b22', '#fff7f5', '#9e2b3a'],
+  autumn: ['radial-gradient(ellipse at 50% 40%, #f3c98c, #b8642a 95%)', '#2e1306', '#fff1de', '#6b2410'],
+};
+const [BG, INK, HALO, ACC] = TH[S.theme];
+$('bg').style.background = BG;
+const FONT = { calm: "'Amiri', serif", energetic: "'Lalezar', sans-serif", edu: "'Cairo', sans-serif" }[S.style];
+const hk = $('hook'); hk.style.fontFamily = FONT; hk.style.color = INK; hk.style.fontWeight = S.style === 'edu' ? 900 : 700;
+hk.style.fontSize = Math.round((S.hookSize || 124) * 1.18) + 'px';
+hk.style.textShadow = `0 0 2px ${HALO}, 0 4px 0 ${HALO}, 0 10px 24px rgba(0,0,0,.25)`;
+hk.innerHTML = S.hook.split(' ').map((w, i) => `<span class="w" style="display:inline-block; margin:0 10px">${w}</span>`).join(' ');
+$('sub').querySelector('span').textContent = S.sub; $('sub').querySelector('span').style.background = ACC; $('sub').querySelector('span').style.color = S.theme === 'orange' ? '#ffd27a' : (['dark', 'night', 'burgundy'].includes(S.theme) ? '#1a0f08' : '#fff6e8');
+$('endBg').style.background = BG; $('cta').style.color = INK; $('avail').style.color = INK; $('store').style.color = ACC;
+$('cta').innerHTML = `علّقوا «<span style="color:${ACC}">${S.kw}</span>» 👇`;
+$('cta').style.fontFamily = "'Cairo'";
+const W = $('world');
+const img = (src, w, id, extra = '') => `<img class="st" ${id ? `id="${id}"` : ''} src="${src}" style="width:${w}px; ${extra}">`;
+
+// ---------- surfaces (drawn in CSS) ----------
+const SURF = {
+  journal: `<div class="abs" style="left:110px; top:640px; width:860px; height:820px; background:linear-gradient(90deg,#3b2416,#5a3722); border-radius:18px; box-shadow:0 40px 60px rgba(0,0,0,.4); rotate:-2deg">
+    <div class="abs" style="left:26px; top:24px; width:395px; height:772px; background:#f4ead6; background-image:repeating-linear-gradient(0deg, transparent 0 50px, rgba(120,90,60,.2) 50px 52px)"></div>
+    <div class="abs" style="left:439px; top:24px; width:395px; height:772px; background:#f7eedd; background-image:repeating-linear-gradient(0deg, transparent 0 50px, rgba(120,90,60,.2) 50px 52px)"></div>
+    <div class="abs" style="left:421px; top:24px; width:18px; height:772px; background:linear-gradient(90deg, rgba(0,0,0,.25), transparent, rgba(0,0,0,.25))"></div></div>`,
+  envelope: `<div class="abs" style="left:120px; top:720px; width:840px; height:560px; background:linear-gradient(160deg,#d8b98e,#b8925f); border-radius:12px; box-shadow:0 40px 60px rgba(0,0,0,.4); rotate:-3deg">
+    <svg class="abs" width="840" height="560"><path d="M0 0 L420 300 L840 0" fill="rgba(120,80,40,.18)" stroke="rgba(90,60,30,.35)" stroke-width="5"/></svg></div>`,
+  box: `<div class="abs" style="left:170px; top:760px; width:740px; height:620px; background:linear-gradient(160deg,#cfa572,#9c7342); border-radius:10px; box-shadow:0 40px 60px rgba(0,0,0,.4)"></div>
+    <div class="abs" style="left:150px; top:700px; width:780px; height:120px; background:linear-gradient(180deg,#d9b17e,#b48653); border-radius:8px; box-shadow:0 10px 20px rgba(0,0,0,.25)"></div>
+    <div class="abs" style="left:515px; top:700px; width:50px; height:680px; background:rgba(255,246,230,.85)"></div>`,
+  tray: `<div class="abs" style="left:80px; top:700px; width:920px; height:720px; background:linear-gradient(180deg,#d6d6d6,#9a9a9a); border-radius:26px; box-shadow:0 40px 60px rgba(0,0,0,.45), inset 0 0 0 14px #b5b5b5"></div>
+    <div class="abs" style="left:116px; top:736px; width:848px; height:648px; background:#f3e6cc; border-radius:6px"></div>`,
+  rug: `<div class="abs" style="left:60px; top:900px; width:960px; height:560px; border-radius:10px; box-shadow:0 30px 50px rgba(0,0,0,.35); background:repeating-linear-gradient(0deg, #8e1f1f 0 40px, #f1e3c6 40px 56px, #1f1a17 56px 90px, #d18b2c 90px 104px, #8e1f1f 104px 150px)"></div>`,
+  desk: `<div class="abs" style="left:0; top:1100px; width:1080px; height:820px; background:repeating-linear-gradient(92deg, #7a4e2d 0 60px, #6c4326 60px 64px, #845634 64px 150px)"></div>`,
+  mug: `<div class="abs" style="left:300px; top:760px; width:480px; height:560px; background:linear-gradient(90deg,#d9d3c8,#fffaf2 45%,#cfc8bc); border-radius:0 0 80px 80px; box-shadow:0 40px 60px rgba(0,0,0,.35)"></div><div class="abs" style="left:760px; top:860px; width:170px; height:300px; border:44px solid #ebe4d8; border-left:none; border-radius:0 150px 150px 0"></div>`,
+  bags: [200, 540, 880].map((x, i) => `<div class="abs" style="left:${x - 150}px; top:${880 + (i % 2) * 50}px; width:300px; height:460px; background:linear-gradient(160deg, #e6c79c, #b98a52); clip-path:polygon(6% 0, 94% 0, 100% 100%, 0 100%); box-shadow:0 30px 40px rgba(0,0,0,.35)"></div><div class="abs" style="left:${x - 70}px; top:${780 + (i % 2) * 50}px; width:140px; height:130px; border:14px solid #8a5a2c; border-bottom:none; border-radius:70px 70px 0 0"></div>`).join(''),
+  album: `<div class="abs" style="left:110px; top:640px; width:860px; height:860px; background:#2e3a2c; border-radius:20px; box-shadow:0 40px 60px rgba(0,0,0,.45)"><div class="abs" style="left:30px; top:30px; width:800px; height:800px; background:#efe6d3"></div>
+    ${[[90, 90], [470, 140], [130, 470], [500, 500]].map(([x, y], i) => `<div class="abs" style="left:${x}px; top:${y}px; width:280px; height:230px; background:#fff; padding:14px; box-shadow:0 8px 14px rgba(0,0,0,.25); rotate:${(i % 2 ? 4 : -4)}deg"><div style="width:100%; height:100%; background:linear-gradient(135deg,#d8cdb8,#bfb39b)"></div></div>`).join('')}</div>`,
+  letter: `<div class="abs" style="left:150px; top:700px; width:780px; height:700px; background:#f7efe1; border-radius:6px; box-shadow:0 30px 50px rgba(0,0,0,.4); rotate:2deg; background-image:repeating-linear-gradient(0deg, transparent 0 56px, rgba(120,90,60,.18) 56px 58px)"></div>`,
+  planner: `<div class="abs" style="left:170px; top:640px; width:740px; height:900px; background:#fbf6ec; border-radius:14px; box-shadow:0 30px 50px rgba(0,0,0,.3); background-image:repeating-linear-gradient(0deg, transparent 0 60px, rgba(60,90,140,.15) 60px 62px)">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `<div class="abs" style="left:${40 + i * 70}px; top:-16px; width:26px; height:46px; border-radius:13px; background:#9a9a9a"></div>`).join('')}</div>`,
+  windowsill: `<div class="abs" style="left:90px; top:520px; width:900px; height:820px; background:linear-gradient(180deg,#9fb6c9,#d9c6a5); border:26px solid #f1e6d2; box-shadow:inset 0 0 40px rgba(0,0,0,.2)"></div><div class="abs" style="left:520px; top:520px; width:26px; height:820px; background:#f1e6d2"></div><div class="abs" style="left:60px; top:1320px; width:960px; height:60px; background:#e6d7bd; box-shadow:0 20px 30px rgba(0,0,0,.3)"></div>`,
+  none: '',
+};
+const SLOTS = {
+  journal: [[300, 900, 270, -6], [760, 880, 260, 7], [300, 1230, 240, 5], [770, 1230, 250, -6], [540, 1080, 220, 0]],
+  envelope: [[340, 930, 250, -8], [740, 900, 230, 6], [560, 1140, 260, 3], [800, 1170, 200, -4]],
+  box: [[540, 980, 260, 0], [330, 1180, 220, -8], [760, 1190, 220, 8], [540, 1260, 180, 4]],
+  tray: [[290, 900, 250, -4], [560, 880, 260, 5], [810, 910, 230, -6], [330, 1180, 240, 6], [700, 1190, 260, -3]],
+  rug: [[230, 900, 280, -4], [540, 860, 300, 3], [850, 900, 270, 6], [380, 1230, 240, -5], [720, 1240, 250, 4]],
+  desk: [[300, 1000, 280, -6], [770, 980, 280, 6], [540, 1250, 300, 0], [260, 1420, 230, 8], [820, 1440, 230, -8]],
+  mug: [[540, 1020, 300, 0], [300, 1430, 200, -10], [800, 1440, 200, 10]],
+  bags: [[200, 1150, 190, -5], [540, 1200, 190, 4], [880, 1150, 190, -3]],
+  album: [[300, 820, 220, -6], [790, 860, 210, 8], [330, 1250, 220, 6], [800, 1300, 220, -5]],
+  letter: [[740, 860, 220, 8], [330, 1000, 230, -6], [560, 1250, 260, 0], [800, 1260, 180, -8]],
+  planner: [[330, 880, 230, -6], [760, 900, 220, 6], [540, 1180, 260, 2], [330, 1400, 200, -4]],
+  windowsill: [[300, 1220, 260, 0], [560, 1200, 250, 0], [800, 1230, 240, 0], [540, 860, 220, 0]],
+  none: [[540, 1000, 420, 0]],
+};
+
+// ---------- build world per mode ----------
+const M = S.mode; const items = S.st.map((f) => f);
+let dropT = [];
+if (M === 'drop') {
+  W.innerHTML = SURF[S.surface] + items.map((f, i) => { const [x, y, w] = SLOTS[S.surface][i]; return img(f, w, `d${i}`, `transform:translate(${x - w / 2}px,${y - w / 2}px)`); }).join('');
+  dropT = items.map((_, i) => (i === 0 ? -1 : 1.9 + (i - 1) * (S.style === 'energetic' ? 0.38 : 0.55)));
+}
+if (M === 'peel' || M === 'cut') {
+  W.innerHTML = `<div class="abs" id="sheet" style="left:190px; top:600px; width:700px; height:860px; background:#fffdf8; border-radius:40px; box-shadow:0 40px 60px rgba(0,0,0,.35)"></div>
+   <svg class="abs" width="1080" height="1920" style="z-index:2"><rect id="die" x="250" y="660" width="580" height="740" rx="60" fill="none" stroke="${ACC}" stroke-width="7" stroke-dasharray="22 16" pathLength="1000"/></svg>
+   ${img(items[0], 520, 'hero', 'z-index:3')}
+   <svg class="abs" id="scis" width="120" height="120" viewBox="0 0 80 80" style="z-index:4; opacity:0"><g fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"><circle cx="20" cy="60" r="12"/><circle cx="60" cy="60" r="12"/><path d="M28 51 L62 8 M52 51 L18 8"/></g></svg>
+   ${items.slice(1).map((f, i) => img(f, 220, `x${i}`, 'z-index:5; opacity:0')).join('')}`;
+}
+if (M === 'versus') {
+  W.innerHTML = [0, 1].map((k) => `<div class="abs" id="vc${k}" style="left:${k ? 90 : 570}px; top:620px; width:420px; height:760px; border-radius:36px; background:rgba(255,255,255,.55); box-shadow:0 30px 50px rgba(0,0,0,.25)"></div>
+    <div class="lab" style="left:${k ? 90 : 570}px; top:1300px; width:420px; font-size:56px; color:${INK}">${S.labels[k]}</div>`).join('') +
+    (S.wilt ? `<svg class="abs" style="left:640px; top:700px" width="280" height="520" viewBox="0 0 280 360"><g fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"><path d="M95 250 h90 l-12 100 h-66z"/><path id="stem" d="M140 250 C140 200 140 150 140 110"/><g id="head"><path d="M140 110 c-30 -10 -40 -50 -20 -70 c10 15 20 15 20 0 c0 15 10 15 20 0 c20 20 10 60 -20 70z"/></g></g></svg>` : img(items[0], 320, 'v0', 'transform:translate(620px,780px)')) +
+    img(items[S.wilt ? 0 : 1], 320, 'v1', 'transform:translate(140px,780px)') +
+    `<div class="abs" id="ptr" style="width:90px; height:90px; border-radius:50%; background:${ACC}; border:8px solid ${HALO}; box-shadow:0 10px 20px rgba(0,0,0,.35)"></div>`;
+}
+if (M === 'beforeafter') {
+  const cover = (id, deco) => `<div class="abs" id="${id}" style="left:190px; top:620px; width:700px; height:900px; overflow:hidden; border-radius:16px 30px 30px 16px; box-shadow:0 40px 60px rgba(0,0,0,.35)"><div class="abs" style="inset:0; background:linear-gradient(90deg,#8a6a44,#b38b5c); width:700px; height:900px"></div><div class="abs" style="left:0; top:0; width:40px; height:900px; background:#5c4226"></div>${deco}</div>`;
+  const pos = [[130, 120, 300, -8], [400, 160, 260, 7], [150, 480, 270, 5], [420, 520, 250, -6]];
+  W.innerHTML = cover('cvA', '') + cover('cvB', items.map((f, i) => { const [x, y, w, r] = pos[i]; return `<img src="${f}" style="position:absolute; left:${x}px; top:${y}px; width:${w}px; rotate:${r}deg; filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))">`; }).join('')) +
+    `<div class="abs" id="wipe" style="left:180px; top:600px; width:14px; height:940px; background:${HALO}; box-shadow:0 0 30px ${HALO}; opacity:0"></div>
+     <div class="lab" id="bA" style="left:0; top:1560px; width:1080px; font-size:60px; color:${INK}">قبل</div><div class="lab" id="bB" style="left:0; top:1560px; width:1080px; font-size:60px; color:${ACC}; opacity:0">بعد ✨</div>`;
+  $('sub').style.top = '1720px';
+}
+if (M === 'spotlight') {
+  const pos = [[540, 1000, 340, -6], [260, 760, 240, 8], [800, 1180, 270, -10], [300, 1380, 240, 6], [820, 760, 220, 12], [560, 1560, 220, -4]];
+  W.innerHTML = items.map((f, i) => { const [x, y, w, r] = pos[i % pos.length]; return img(f, w, `s${i}`, `transform:translate(${x - w / 2}px,${y - w / 2}px) rotate(${r}deg)`); }).join('');
+}
+if (M === 'museum') {
+  W.innerHTML = `<div class="abs" style="left:190px; top:0; width:700px; height:1500px; clip-path:polygon(42% 0, 58% 0, 100% 100%, 0 100%); background:linear-gradient(180deg, rgba(255,236,200,.28), rgba(255,236,200,.04) 85%); filter:blur(6px)"></div>
+   <div class="abs" style="left:330px; top:1460px; width:420px; height:460px; background:linear-gradient(90deg, #0e0e0e, #262626 45%, #121212); border-top:6px solid #3a3a3a"></div>
+   <div class="abs" id="ghost" style="left:380px; top:880px; width:320px; height:440px; border:6px dashed rgba(246,234,210,.35); border-radius:60px; text-align:center; font-family:Cairo; font-size:200px; line-height:430px; color:rgba(246,234,210,.2)">؟</div>
+   ${img(items[0], 420, 'hero', 'transform:translate(330px,820px)')}
+   <div class="abs" id="glass" style="left:300px; top:780px; width:480px; height:680px; border:3px solid rgba(255,255,255,.22); background:linear-gradient(120deg, rgba(255,255,255,.12), rgba(255,255,255,.02) 35%, rgba(255,255,255,0) 60%, rgba(255,255,255,.07))"></div>
+   <div class="lab" id="plq" style="left:390px; top:1530px; width:300px; padding:8px 0 14px; background:linear-gradient(180deg,#e2c27f,#a9843f); color:#2a1d08; font-size:40px; border-radius:6px">${S.plaque || ''}</div>`;
+}
+if (M === 'steps') {
+  const ICO = { print: '<rect x="18" y="8" width="44" height="22" rx="3"/><rect x="8" y="30" width="64" height="30" rx="6"/><rect x="20" y="48" width="40" height="26" rx="3"/>', cut: '<circle cx="20" cy="60" r="12"/><circle cx="60" cy="60" r="12"/><path d="M28 51 L62 8 M52 51 L18 8"/>', peel: '<path d="M14 14 h52 v30 l-22 22 h-30z M66 44 h-22 v22"/>', stick: '<rect x="12" y="12" width="56" height="56" rx="10"/><path d="M26 40 l10 10 l20 -22"/>', file: '<path d="M18 8 h30 l16 16 v48 h-46z M48 8 v16 h16"/>' };
+  const n = S.steps.length; const gap = n > 3 ? 210 : 250;
+  W.innerHTML = S.steps.map(([ic, tx, f], i) => `<div class="abs" id="r${i}" style="left:90px; top:${640 + i * gap}px; width:900px; height:${gap - 40}px; border-radius:30px; background:rgba(255,255,255,.6); box-shadow:0 14px 26px rgba(0,0,0,.18)">
+    <div class="lab" style="right:30px; left:auto; top:${(gap - 40) / 2 - 42}px; width:84px; height:84px; border-radius:50%; background:${ACC}; color:${HALO}; font-size:48px; line-height:76px">${AR(i + 1)}</div>
+    <div class="lab" style="right:140px; left:auto; top:${(gap - 40) / 2 - 50}px; font-size:62px; color:${INK}">${tx}</div>
+    <svg class="abs" style="left:250px; top:${(gap - 40) / 2 - 40}px" width="80" height="80" viewBox="0 0 80 80"><g fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${ICO[ic]}</g></svg>
+    ${f ? `<img src="${f}" style="position:absolute; left:40px; top:${(gap - 40) / 2 - 85}px; height:170px; filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))">` : ''}</div>`).join('');
+}
+if (M === 'palette') {
+  const C = S.cols;
+  W.innerHTML = C.map(([c, L], col) => `<div class="abs" id="sw${col}" style="left:${860 - col * 190}px; top:600px; width:120px; height:120px; border-radius:50%; background:${c}; border:6px solid rgba(255,255,255,.85)"></div>` + L.map((f, r) => img(f, 160, `g${col}_${r}`, `transform:translate(${840 - col * 190}px,${780 + r * 200}px)`)).join('')).join('');
+}
+if (M === 'stack') {
+  W.innerHTML = [0, 1, 2, 3, 4].map((i) => img(S.sheet, 520, `k${i}`, `border-radius:10px; transform:translate(280px,${700 - i * 16}px) rotate(${(i - 2) * 3}deg); opacity:0`)).join('') +
+    `<div class="lab" id="kc" style="left:0; top:1500px; width:1080px; font-size:150px; color:${ACC}; text-shadow:0 6px 0 ${HALO}">×١</div>`;
+}
+if (M === 'carousel') {
+  W.innerHTML = items.map((f, i) => img(f, 520, `c${i}`, 'opacity:0')).join('') + S.labels.map((l, i) => `<div class="lab" id="cl${i}" style="left:0; top:1420px; width:1080px; font-size:96px; color:${ACC}; opacity:0">${l}</div>`).join('');
+}
+
+// ---------- particles ----------
+const fx = $('fxc').getContext('2d');
+const particles = (t) => {
+  fx.clearRect(0, 0, 1080, 1920);
+  (S.fx || []).forEach((k) => {
+    if (k === 'steam') for (let i = 0; i < 24; i++) { const ph = (t * 0.45 + i / 24) % 1, x = (S.steamX || 540) + (R(i) - 0.5) * 360 + Math.sin(ph * 6 + i) * 30, y = (S.steamY || 900) - ph * 520, r = 40 + ph * 120;
+      const g = fx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,252,246,${0.22 * Math.sin(Math.PI * ph)})`); g.addColorStop(1, 'rgba(255,252,246,0)'); fx.fillStyle = g; fx.beginPath(); fx.arc(x, y, r, 0, 7); fx.fill(); }
+    if (k === 'rain') { fx.strokeStyle = 'rgba(200,220,255,.35)'; fx.lineWidth = 3; for (let i = 0; i < 90; i++) { const x = R(i) * 1180 - 50, y = ((R(i + 7) * 1920 + t * 1400 * (0.8 + R(i + 3) * 0.4)) % 2000) - 80; fx.beginPath(); fx.moveTo(x, y); fx.lineTo(x - 10, y + 50); fx.stroke(); } }
+    if (k === 'leaves') for (let i = 0; i < 14; i++) { const ph = (t * 0.18 + R(i)) % 1, x = -100 + ph * 1300 + Math.sin(t * 2 + i) * 60, y = R(i + 4) * 1700 + Math.sin(t * 1.5 + i) * 80, a = t * 3 + i;
+      fx.save(); fx.translate(x, y); fx.rotate(a); fx.fillStyle = ['#c8642a', '#e0a040', '#9a3a1c', '#d98b3a'][i % 4]; fx.beginPath(); fx.ellipse(0, 0, 26, 12, 0, 0, 7); fx.fill(); fx.restore(); }
+    if (k === 'sparkle') for (let i = 0; i < 30; i++) { const ph = (t * 0.7 + R(i)) % 1, x = R(i + 2) * 1080, y = 500 + R(i + 9) * 1200; fx.fillStyle = `rgba(255,236,180,${0.8 * Math.sin(Math.PI * ph)})`; fx.beginPath(); fx.arc(x, y, 2 + 4 * Math.sin(Math.PI * ph), 0, 7); fx.fill(); }
+    if (k === 'dust') for (let i = 0; i < 60; i++) { const x = R(i) * 1080 + Math.sin(t * 0.5 + i) * 20, y = ((R(i + 5) * 1920 - t * 30) % 1920 + 1920) % 1920; fx.fillStyle = `rgba(255,230,190,${0.25 * R(i + 1)})`; fx.beginPath(); fx.arc(x, y, 1 + 2 * R(i + 8), 0, 7); fx.fill(); }
+  });
+};
+
+window.render = (t) => {
+  $('stage').style.opacity = 1 - p(t, DUR - 0.35, DUR);
+  // hook: readable on frame 0, then rises a little as the action starts
+  const hu = eio(p(t, 1.5, 2.0)); hk.style.transform = `translateY(${-50 * hu}px) scale(${1 - 0.18 * hu})`;
+  hk.querySelectorAll('.w').forEach((w, i) => { w.style.transform = `translateY(${Math.sin(t * 3 + i) * (S.style === 'energetic' ? 6 : 2)}px) rotate(${S.style === 'energetic' ? Math.sin(t * 4 + i) * 1.5 : 0}deg)`; });
+  const sk = p(t, 3.6, 4.0); $('sub').style.opacity = sk * (1 - p(t, END - 0.3, END)); $('sub').style.transform = `scale(${0.7 + 0.3 * eb(sk)})`;
+  W.style.transform = `scale(${1 + (S.style === 'calm' ? 0.04 : 0.06) * eio(p(t, 0, END))})`;
+  $('dark').style.background = 'none';
+  if (M === 'drop') items.forEach((_, i) => { const [x, y, w, r] = SLOTS[S.surface][i]; const a = dropT[i]; const k = p(t, a, a + 0.35), land = p(t, a + 0.35, a + 0.7);
+    const e = $(`d${i}`); e.style.opacity = p(t, a, a + 0.05); const yy = lerp(-700, 0, eio(k)); const sq = land > 0 && land < 1 ? Math.sin(Math.PI * land) * 0.12 : 0;
+    e.style.transform = `translate(${x - w / 2}px,${y - w / 2 + yy}px) rotate(${r + (1 - k) * 25}deg) scale(${1 + sq}, ${1 - sq})`; });
+  if (M === 'peel' || M === 'cut') {
+    const slow = S.slow ? 1.6 : 1; const a = M === 'cut' ? 3.6 : 2.0; const k = eo(p(t, a, a + 1.1 * slow));
+    if (M === 'cut') { const ck = p(t, 1.8, 3.5); $('die').style.strokeDasharray = `${1000 * ck} 1000`; $('die').style.strokeWidth = 7; const per = ck * 2640; let sx, sy;
+      if (per < 580) { sx = 830 - per; sy = 660; } else if (per < 1320) { sx = 250; sy = 660 + (per - 580); } else if (per < 1900) { sx = 250 + (per - 1320); sy = 1400; } else { sx = 830; sy = 1400 - (per - 1900); }
+      $('scis').style.opacity = ck > 0 && ck < 1 ? 1 : 0; $('scis').style.transform = `translate(${sx - 60}px,${sy - 60}px) rotate(${ck * 720}deg)`; }
+    else $('die').style.opacity = 0.6;
+    const z = S.slow ? 1 + 0.35 * eio(p(t, 0, 2.2)) * (1 - p(t, a + 1.6, a + 2.4)) : 1;
+    W.style.transform = `scale(${z})`;
+    $('hero').style.transform = `translate(${280 + 30 * k}px, ${770 - 220 * k}px) rotate(${-7 * k}deg) scale(${1 + 0.1 * k})`;
+    $('hero').style.filter = `drop-shadow(0 ${16 + 50 * k}px ${18 + 30 * k}px rgba(0,0,0,${0.3 + 0.2 * k}))`;
+    items.slice(1).forEach((_, i) => { const b = a + 1.3 * slow + i * 0.3; const e = $(`x${i}`); e.style.opacity = p(t, b, b + 0.08); e.style.transform = `translate(${[120, 740, 430][i] }px, ${[1330, 1310, 1420][i]}px) rotate(${[-10, 9, 3][i]}deg) scale(${0.4 + 0.6 * eb(p(t, b, b + 0.35))})`; }); }
+  if (M === 'versus') {
+    if (S.wilt) { const wl = eio(p(t, 1.6, 3.2)); $('head').setAttribute('transform', `rotate(${100 * wl} 140 112)`); $('stem').setAttribute('d', `M140 250 C140 ${200 - 10 * wl} ${140 + 30 * wl} ${150 - 10 * wl} ${140 + 45 * wl} ${110 + 25 * wl}`); $('vc0').style.background = `rgba(${200 + 40 * wl},${200 - 80 * wl},${200 - 80 * wl},.45)`; }
+    else $('v0').style.transform = `translate(620px, ${780 + Math.sin(t * 2) * 10}px)`;
+    $('v1').style.transform = `translate(140px, ${780 + Math.sin(t * 2 + 1) * 10}px) scale(${1 + 0.08 * eb(p(t, 4.0, 4.4))})`;
+    const pk = p(t, 2.0, 4.0); const px = 540 + Math.sin(pk * Math.PI * 3) * 230 * (1 - p(t, 3.4, 4.0)) - 230 * p(t, 3.4, 4.0);
+    $('ptr').style.transform = `translate(${px - 45}px, ${1420 + Math.abs(Math.sin(t * 6)) * -20}px)`; $('vc1').style.boxShadow = t > 4.0 ? `0 0 0 8px ${ACC}, 0 30px 50px rgba(0,0,0,.25)` : '0 30px 50px rgba(0,0,0,.25)'; }
+  if (M === 'beforeafter') { const k = eio(p(t, 2.4, 3.4)); $('cvB').style.clipPath = `inset(0 ${100 - 100 * k}% 0 0)`; $('wipe').style.opacity = k > 0 && k < 1 ? 1 : 0; $('wipe').style.transform = `translateX(${710 * k}px)`;
+    $('bA').style.opacity = 1 - p(t, 2.8, 3.0); $('bB').style.opacity = p(t, 3.0, 3.2); }
+  if (M === 'spotlight') { const K = [[0, 540, 1000], [1.6, 540, 1000], [2.3, 260, 760], [3.0, 800, 1180], [3.7, 300, 1380], [4.4, 820, 760], [5.1, 560, 1560], [5.6, 540, 1100]];
+    let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++; const k = eio(p(t, K[i][0], K[i + 1][0])); const bx = lerp(K[i][1], K[i + 1][1], k), by = lerp(K[i][2], K[i + 1][2], k);
+    const amb = p(t, 5.4, 5.9); const br = 300 + 900 * amb;
+    $('dark').style.background = `radial-gradient(circle ${br}px at ${bx}px ${by}px, rgba(0,0,0,0) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,${0.96 * (1 - amb)}) 100%)`;
+    items.forEach((_, j) => ($(`s${j}`).style.translate = `0 ${Math.sin(t * 1.3 + j) * 5}px`)); }
+  if (M === 'museum') { const off = p(t, 3.0, 3.3); const lon = off <= 0 ? 1 : off >= 1 ? 0 : [1, 0, 0.6, 0][Math.floor(off * 4)];
+    if (lon > 0) [[-50, 620, 1130, 1350], [-50, 1500, 1130, 820], [200, -50, 900, 1970], [880, -50, 180, 1970]].forEach(([x0, y0, x1, y1], i) => { fx.strokeStyle = `rgba(255,42,61,${0.9 * lon})`; fx.lineWidth = 3; fx.beginPath(); fx.moveTo(x0, y0); fx.lineTo(x1, y1); fx.stroke(); });
+    const gk = eio(p(t, 3.2, 3.8)); $('glass').style.transform = `translateY(${-900 * gk}px)`; $('glass').style.opacity = 1 - gk;
+    const hk2 = S.empty ? p(t, 3.4, 3.9) : 1; $('hero').style.opacity = hk2; $('ghost').style.opacity = S.empty ? 1 - hk2 : 0;
+    $('hero').style.transform = `translate(330px, ${820 - 60 * eo(p(t, 3.4, 4.2)) - (S.empty ? 300 * (1 - eo(hk2)) : 0)}px) rotate(${-4 * eo(p(t, 3.4, 4.2))}deg)`;
+    $('dark').style.background = S.empty && t < 3.2 ? `rgba(255,30,50,${0.12 + 0.1 * Math.sin(t * 8)})` : 'none'; }
+  if (M === 'steps') S.steps.forEach((_, i) => { const a = 1.9 + i * (S.steps.length > 3 ? 0.75 : 1.0); const k = p(t, a, a + 0.3); const e = $(`r${i}`); e.style.opacity = 0.25 + 0.75 * k; e.style.transform = `translateX(${(1 - eo(k)) * -60}px) scale(${1 + 0.04 * Math.sin(Math.PI * k)})`; e.style.boxShadow = k > 0.5 ? `0 0 0 5px ${ACC}, 0 14px 26px rgba(0,0,0,.18)` : ''; });
+  if (M === 'palette') S.cols.forEach(([c, L], col) => { const a = col === 0 ? -1 : 1.8 + (col - 1) * 0.35; $(`sw${col}`).style.transform = `scale(${eb(p(t, a, a + 0.35))})`; L.forEach((_, r) => { const b = a + 0.15 + r * 0.12; const e = $(`g${col}_${r}`); e.style.opacity = p(t, b, b + 0.08); e.style.scale = 0.5 + 0.5 * eb(p(t, b, b + 0.3)); }); });
+  if (M === 'stack') { let n = 0; [0, 1, 2, 3, 4].forEach((i) => { const a = i === 0 ? -1 : 1.9 + (i - 1) * 0.75; const k = eo(p(t, a, a + 0.4)); if (t >= a) n = i + 1; const e = $(`k${i}`); e.style.opacity = p(t, a, a + 0.08); e.style.transform = `translate(${280 + (1 - k) * 600}px, ${700 - i * 16}px) rotate(${(i - 2) * 3 + (1 - k) * 20}deg)`; });
+    $('kc').textContent = '×' + AR(Math.max(1, n)); $('kc').style.transform = `scale(${1 + 0.15 * Math.sin(Math.PI * ((t - 1.9) % 0.75) / 0.75)})`; }
+  if (M === 'carousel') { const per = 6.0 / items.length; items.forEach((_, i) => { const a = i * per; const k = p(t, a - (i === 0 ? 1 : 0), a + per); const e = $(`c${i}`); const on = k > 0 && k < 1 || (i === 0 && t <= 0);
+    const op = i === 0 ? Math.min(1, (1 - k) * 6) : Math.min(1, k * 6, (1 - k) * 6); e.style.opacity = on ? op : 0; e.style.transform = `translate(280px, 740px) perspective(1400px) rotateY(${i === 0 ? 0 : (1 - eo(Math.min(1, k * 2.2))) * -90}deg) scale(${i === 0 ? 1 : 0.8 + 0.2 * eo(Math.min(1, k * 3))})`;
+    $(`cl${i}`).style.opacity = on ? op : 0; }); }
+  if (M !== 'museum') particles(t); else { fx.clearRect(0, 0, 1080, 1920); }
+  if (M === 'museum') { const off = p(t, 3.0, 3.3); const lon = off <= 0 ? 1 : off >= 1 ? 0 : [1, 0, 0.6, 0][Math.floor(off * 4)]; if (lon > 0) [[-50, 620, 1130, 1350], [-50, 1500, 1130, 820], [200, -50, 900, 1970], [880, -50, 180, 1970]].forEach(([x0, y0, x1, y1]) => { fx.strokeStyle = `rgba(255,42,61,${0.25 * lon})`; fx.lineWidth = 14; fx.beginPath(); fx.moveTo(x0, y0); fx.lineTo(x1, y1); fx.stroke(); fx.strokeStyle = `rgba(255,120,130,${0.95 * lon})`; fx.lineWidth = 3; fx.stroke(); }); }
+  // end card
+  const ek = p(t, END - 0.3, END + 0.2); $('end').style.opacity = ek; $('card').style.transform = `scale(${0.85 + 0.15 * eo(ek)})`;
+  $('avail').style.opacity = p(t, END + 0.3, END + 0.5); $('store').style.opacity = p(t, END + 0.5, END + 0.7); $('store').style.transform = `scale(${0.7 + 0.3 * eb(p(t, END + 0.5, END + 0.9))})`;
+  hk.style.opacity = 1 - ek;
+};
+render(0);
+</script>
+</body></html>
