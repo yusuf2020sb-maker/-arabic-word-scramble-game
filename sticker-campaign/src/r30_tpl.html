@@ -42,7 +42,7 @@ const eb = (x) => { const c = 1.7; return x <= 0 ? 0 : 1 + (c + 1) * Math.pow(x 
 const R = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const lerp = (a, b, k) => a + (b - a) * k;
 const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
-const END = 6.3, DUR = 8.0;
+const END = S.END || 6.3, DUR = S.DUR || 8.0;
 
 // ---------- theme ----------
 const TH = {
