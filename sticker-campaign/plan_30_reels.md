@@ -39,3 +39,41 @@
 | 28 | تعليمي | ملف واحد… يتطبع كل ما خلص | Time-lapse of a stack of printed sticker sheets growing beside an unbranded printer, sheets landing one after another | تشترونه مرة… ويتطبع كل ما خلص | مرة | [shot_28.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30/shot_28.mp4) | ✅ جاهز |
 | 29 | هادي | ألبوم الذكريات 📷 | A memory album page flips in soft light, blank vintage photo frames surrounded by vintage stickers and pressed flowers | ذكرياتكم تستاهل ألبوم بلمسة فنتج | ذكريات | [shot_29.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30/shot_29.mp4) | ✅ جاهز |
 | 30 | حماسي | كل هذا… بمتجر واحد! | Fast carousel of vintage sticker themes on a black background: roses, stamps, tea, coffee, autumn leaves, botanicals, each spinning in | ورد، طوابع، شاي، قهوة، خريف ونباتات… كلها بمتجر دُر | دُر | [shot_30.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30/shot_30.mp4) | ✅ جاهز |
+
+
+## النسخ بالصوت (جاهزة للنشر)
+
+كل مقطع فيه ثلاث جمل من التسجيل (الهوك، السطر الثاني، «علّقوا…»)، والموسيقى بعد آخر جملة.
+
+| # | الرابط | الحالة |
+|---|---|---|
+| 1 | [reel_01.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_01.mp4) | ✅ جاهز بالصوت |
+| 2 | [reel_02.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_02.mp4) | ✅ جاهز بالصوت |
+| 3 | [reel_03.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_03.mp4) | ✅ جاهز بالصوت |
+| 4 | [reel_04.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_04.mp4) | ✅ جاهز بالصوت |
+| 5 | [reel_05.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_05.mp4) | ✅ جاهز بالصوت |
+| 6 | [reel_06.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_06.mp4) | ✅ جاهز بالصوت |
+| 7 | [reel_07.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_07.mp4) | ✅ جاهز بالصوت |
+| 8 | [reel_08.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_08.mp4) | ✅ جاهز بالصوت |
+| 9 | [reel_09.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_09.mp4) | ✅ جاهز بالصوت |
+| 10 | [reel_10.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_10.mp4) | ✅ جاهز بالصوت |
+| 11 | [reel_11.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_11.mp4) | ✅ جاهز بالصوت |
+| 12 | [reel_12.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_12.mp4) | ✅ جاهز بالصوت |
+| 13 | [reel_13.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_13.mp4) | ✅ جاهز بالصوت |
+| 14 | [reel_14.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_14.mp4) | ✅ جاهز بالصوت |
+| 15 | [reel_15.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_15.mp4) | ✅ جاهز بالصوت |
+| 16 | [reel_16.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_16.mp4) | ✅ جاهز بالصوت |
+| 17 | [reel_17.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_17.mp4) | ✅ جاهز بالصوت |
+| 18 | [reel_18.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_18.mp4) | ✅ جاهز بالصوت |
+| 19 | [reel_19.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_19.mp4) | ✅ جاهز بالصوت |
+| 20 | [reel_20.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_20.mp4) | ✅ جاهز بالصوت |
+| 21 | [reel_21.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_21.mp4) | ✅ جاهز بالصوت |
+| 22 | [reel_22.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_22.mp4) | ✅ جاهز بالصوت |
+| 23 | [reel_23.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_23.mp4) | ✅ جاهز بالصوت |
+| 24 | [reel_24.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_24.mp4) | ✅ جاهز بالصوت |
+| 25 | [reel_25.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_25.mp4) | ✅ جاهز بالصوت |
+| 26 | [reel_26.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_26.mp4) | ✅ جاهز بالصوت |
+| 27 | [reel_27.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_27.mp4) | ✅ جاهز بالصوت |
+| 28 | [reel_28.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_28.mp4) | ✅ جاهز بالصوت |
+| 29 | [reel_29.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_29.mp4) | ✅ جاهز بالصوت |
+| 30 | [reel_30.mp4](https://github.com/yusuf2020sb-maker/-arabic-word-scramble-game/blob/add-marketing-skills/sticker-campaign/r30v/reel_30.mp4) | ✅ جاهز بالصوت |
