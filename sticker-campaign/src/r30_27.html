@@ -33,7 +33,7 @@
   </div>
 </div>
 <script>
-const S = {"style": "energetic", "theme": "cream", "mode": "versus", "labels": ["قهوة", "ورد"], "hook": "ورد ولا قهوة؟ 🤔", "sub": "علّقوا اختياركم", "kw": "اختيار", "st": ["coffee/p26.png", "roses/r44.png"], "hookSize": 140};
+const S = {"style": "energetic", "theme": "cream", "mode": "versus", "labels": ["ورد", "قهوة"], "hook": "ورد ولا قهوة؟ 🤔", "sub": "وش تختارون؟", "kw": "اختيار", "st": ["roses/r44.png", "coffee/p26.png"], "hookSize": 140};
 const $ = (id) => document.getElementById(id);
 const p = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 const eo = (x) => 1 - Math.pow(1 - x, 3);
@@ -42,7 +42,7 @@ const eb = (x) => { const c = 1.7; return x <= 0 ? 0 : 1 + (c + 1) * Math.pow(x 
 const R = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const lerp = (a, b, k) => a + (b - a) * k;
 const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
-const END = 6.3, DUR = 8.0;
+const END = S.END || 6.3, DUR = S.DUR || 8.0;
 
 // ---------- theme ----------
 const TH = {
@@ -124,12 +124,12 @@ if (M === 'peel' || M === 'cut') {
    <svg class="abs" id="scis" width="120" height="120" viewBox="0 0 80 80" style="z-index:4; opacity:0"><g fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"><circle cx="20" cy="60" r="12"/><circle cx="60" cy="60" r="12"/><path d="M28 51 L62 8 M52 51 L18 8"/></g></svg>
    ${items.slice(1).map((f, i) => img(f, 220, `x${i}`, 'z-index:5; opacity:0')).join('')}`;
 }
+const DARKT = ['dark', 'night', 'burgundy'].includes(S.theme);
 if (M === 'versus') {
-  W.innerHTML = [0, 1].map((k) => `<div class="abs" id="vc${k}" style="left:${k ? 90 : 570}px; top:620px; width:420px; height:760px; border-radius:36px; background:rgba(255,255,255,.55); box-shadow:0 30px 50px rgba(0,0,0,.25)"></div>
+  W.innerHTML = [0, 1].map((k) => `<div class="abs" id="vc${k}" style="left:${k ? 90 : 570}px; top:620px; width:420px; height:760px; border-radius:36px; background:${DARKT ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.55)'}; border:3px solid ${DARKT ? 'rgba(255,255,255,.18)' : 'transparent'}; box-shadow:0 30px 50px rgba(0,0,0,.25)"></div>
     <div class="lab" style="left:${k ? 90 : 570}px; top:1300px; width:420px; font-size:56px; color:${INK}">${S.labels[k]}</div>`).join('') +
     (S.wilt ? `<svg class="abs" style="left:640px; top:700px" width="280" height="520" viewBox="0 0 280 360"><g fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"><path d="M95 250 h90 l-12 100 h-66z"/><path id="stem" d="M140 250 C140 200 140 150 140 110"/><g id="head"><path d="M140 110 c-30 -10 -40 -50 -20 -70 c10 15 20 15 20 0 c0 15 10 15 20 0 c20 20 10 60 -20 70z"/></g></g></svg>` : img(items[0], 320, 'v0', 'transform:translate(620px,780px)')) +
-    img(items[S.wilt ? 0 : 1], 320, 'v1', 'transform:translate(140px,780px)') +
-    `<div class="abs" id="ptr" style="width:90px; height:90px; border-radius:50%; background:${ACC}; border:8px solid ${HALO}; box-shadow:0 10px 20px rgba(0,0,0,.35)"></div>`;
+    img(items[S.wilt ? 0 : 1], 320, 'v1', 'transform:translate(140px,780px)');
 }
 if (M === 'beforeafter') {
   const cover = (id, deco) => `<div class="abs" id="${id}" style="left:190px; top:620px; width:700px; height:900px; overflow:hidden; border-radius:16px 30px 30px 16px; box-shadow:0 40px 60px rgba(0,0,0,.35)"><div class="abs" style="inset:0; background:linear-gradient(90deg,#8a6a44,#b38b5c); width:700px; height:900px"></div><div class="abs" style="left:0; top:0; width:40px; height:900px; background:#5c4226"></div>${deco}</div>`;
@@ -210,11 +210,15 @@ window.render = (t) => {
     $('hero').style.filter = `drop-shadow(0 ${16 + 50 * k}px ${18 + 30 * k}px rgba(0,0,0,${0.3 + 0.2 * k}))`;
     items.slice(1).forEach((_, i) => { const b = a + 1.3 * slow + i * 0.3; const e = $(`x${i}`); e.style.opacity = p(t, b, b + 0.08); e.style.transform = `translate(${[120, 740, 430][i] }px, ${[1330, 1310, 1420][i]}px) rotate(${[-10, 9, 3][i]}deg) scale(${0.4 + 0.6 * eb(p(t, b, b + 0.35))})`; }); }
   if (M === 'versus') {
-    if (S.wilt) { const wl = eio(p(t, 1.6, 3.2)); $('head').setAttribute('transform', `rotate(${100 * wl} 140 112)`); $('stem').setAttribute('d', `M140 250 C140 ${200 - 10 * wl} ${140 + 30 * wl} ${150 - 10 * wl} ${140 + 45 * wl} ${110 + 25 * wl}`); $('vc0').style.background = `rgba(${200 + 40 * wl},${200 - 80 * wl},${200 - 80 * wl},.45)`; }
-    else $('v0').style.transform = `translate(620px, ${780 + Math.sin(t * 2) * 10}px)`;
-    $('v1').style.transform = `translate(140px, ${780 + Math.sin(t * 2 + 1) * 10}px) scale(${1 + 0.08 * eb(p(t, 4.0, 4.4))})`;
-    const pk = p(t, 2.0, 4.0); const px = 540 + Math.sin(pk * Math.PI * 3) * 230 * (1 - p(t, 3.4, 4.0)) - 230 * p(t, 3.4, 4.0);
-    $('ptr').style.transform = `translate(${px - 45}px, ${1420 + Math.abs(Math.sin(t * 6)) * -20}px)`; $('vc1').style.boxShadow = t > 4.0 ? `0 0 0 8px ${ACC}, 0 30px 50px rgba(0,0,0,.25)` : '0 30px 50px rgba(0,0,0,.25)'; }
+    if (S.wilt) { const wl = eio(p(t, 1.6, 3.2)); $('head').setAttribute('transform', `rotate(${100 * wl} 140 112)`); $('stem').setAttribute('d', `M140 250 C140 ${200 - 10 * wl} ${140 + 30 * wl} ${150 - 10 * wl} ${140 + 45 * wl} ${110 + 25 * wl}`); $('vc0').style.background = DARKT ? `rgba(${200 + 40 * wl},${200 - 120 * wl},${200 - 120 * wl},${0.07 + 0.38 * wl})` : `rgba(${200 + 40 * wl},${200 - 80 * wl},${200 - 80 * wl},.45)`; }
+    const ring = (on) => (on ? `0 0 0 8px ${ACC}, 0 30px 50px rgba(0,0,0,.25)` : '0 30px 50px rgba(0,0,0,.25)');
+    if (S.wilt) { // the real flower wilts, then the sticker card lights up ("إلا هذا")
+      const g = eb(p(t, 3.3, 3.7)); $('v1').style.transform = `translate(140px, ${780 + Math.sin(t * 2 + 1) * 10}px) scale(${1 + 0.08 * g})`; $('vc1').style.boxShadow = ring(t > 3.3);
+    } else { // no answer is picked: the two options take turns, then both light up for the viewer to choose
+      const a0 = Math.max(0, Math.sin(Math.PI * p(t, 1.8, 2.6))), a1 = Math.max(0, Math.sin(Math.PI * p(t, 2.6, 3.4))), both = p(t, 3.5, 3.8);
+      $('v0').style.transform = `translate(620px, ${780 + Math.sin(t * 2) * 10}px) scale(${1 + 0.1 * a0 + 0.05 * both})`;
+      $('v1').style.transform = `translate(140px, ${780 + Math.sin(t * 2 + 1) * 10}px) scale(${1 + 0.1 * a1 + 0.05 * both})`;
+      $('vc0').style.boxShadow = ring(a0 > 0.3 || both > 0); $('vc1').style.boxShadow = ring(a1 > 0.3 || both > 0); } }
   if (M === 'beforeafter') { const k = eio(p(t, 2.4, 3.4)); $('cvB').style.clipPath = `inset(0 ${100 - 100 * k}% 0 0)`; $('wipe').style.opacity = k > 0 && k < 1 ? 1 : 0; $('wipe').style.transform = `translateX(${710 * k}px)`;
     $('bA').style.opacity = 1 - p(t, 2.8, 3.0); $('bB').style.opacity = p(t, 3.0, 3.2); }
   if (M === 'spotlight') { const K = [[0, 540, 1000], [1.6, 540, 1000], [2.3, 260, 760], [3.0, 800, 1180], [3.7, 300, 1380], [4.4, 820, 760], [5.1, 560, 1560], [5.6, 540, 1100]];

@@ -49,7 +49,7 @@ SHOTS = {
     24: dict(style='edu', theme='dark', mode='palette', hook='أي لون يشبهك؟', sub='١٤٩ ستيكر بخمس ألوان', kw='لون', st=[], cols=[['#7a1f2b', ['eph/b9.png', 'eph/b18.png', 'eph/b20.png', 'eph/b25.png']], ['#5a3a24', ['eph/b44.png', 'eph/b48.png', 'eph/b49.png', 'eph/b54.png']], ['#b5652b', ['eph/b85.png', 'eph/b87.png', 'eph/b94.png', 'eph/b80.png']], ['#6f8fb8', ['eph/b98.png', 'eph/b104.png', 'eph/b106.png', 'eph/b107.png']], ['#7b5aa6', ['eph/b135.png', 'eph/b141.png', 'eph/b143.png', 'eph/b149.png']]], hookSize=130),
     25: dict(style='calm', theme='burgundy', mode='drop', surface='letter', hook='رسالة بخط اليد ✉️', sub='الرسايل الورقية رجعت', kw='رسالة', st=['classic/v25.png', 'classic/v10.png', 'classic/v14.png', 'classic/v60.png'], fx=['sparkle']),
     26: dict(style='calm', theme='cream', mode='drop', surface='planner', hook='مكتبك يحتاج مزاج', sub='مزاج المكتب من ستيكر', kw='مكتب', st=['coffee/p26.png', 'home/b16.png', 'coffee/p36.png', 'home/b28.png']),
-    27: dict(style='energetic', theme='cream', mode='versus', labels=['قهوة', 'ورد'], hook='ورد ولا قهوة؟ 🤔', sub='علّقوا اختياركم', kw='اختيار', st=['coffee/p26.png', 'roses/r44.png'], hookSize=140),
+    27: dict(style='energetic', theme='cream', mode='versus', labels=['ورد', 'قهوة'], hook='ورد ولا قهوة؟ 🤔', sub='وش تختارون؟', kw='اختيار', st=['roses/r44.png', 'coffee/p26.png'], hookSize=140),
     28: dict(style='edu', theme='green', mode='stack', sheet='botan/sheet2.jpg', hook='ملف واحد… يتطبع كل ما خلص', sub='تشترونه مرة', kw='مرة', st=[], hookSize=92),
     29: dict(style='calm', theme='green', mode='drop', surface='album', hook='ألبوم الذكريات 📷', sub='ذكرياتكم بلمسة فنتج', kw='ذكريات', st=['journal/j11.png', 'botan/b19.png', 'home/b46.png', 'journal/j56.png']),
     30: dict(style='energetic', theme='dark', mode='carousel', hook='كل هذا… بمتجر واحد!', sub='ستيكرات فنتج PDF', kw='دُر', st=['roses/r44.png', 'stamps/s36.png', 'tea/t24.png', 'coffee/p26.png', 'autumn/b38.png', 'botan/b10.png'], labels=['ورد', 'طوابع', 'شاي', 'قهوة', 'خريف', 'نباتات'], hookSize=110),
@@ -70,7 +70,7 @@ def events(s):
             ev += [(1.8 + i * 0.28, 'snip') for i in range(6)]
         ev += [(a, 'peel')] + [(a + 1.3 * slow + i * 0.3, 'pop') for i in range(len(s['st']) - 1)]
     elif m == 'versus':
-        ev = [(1.6, 'wilt' if s.get('wilt') else 'whoosh'), (4.0, 'chime')]
+        ev = [(1.6, 'wilt'), (3.3, 'chime')] if s.get('wilt') else [(1.8, 'tap'), (2.6, 'tap'), (3.5, 'chime')]
     elif m == 'beforeafter':
         ev = [(2.4, 'whoosh'), (3.0, 'sparkle')]
     elif m == 'spotlight':
